@@ -165,7 +165,7 @@ This project demonstrates practical applications of:
 
 ## Author
 
-**Harshith B V**
+**Harshith Gowda B V**
 
 GitHub: [@harshithgbv](https://github.com/harshithgbv)
 
