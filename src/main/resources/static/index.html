@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Production & Inventory Management Simulator</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/logs.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Top Header Navigation -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <h1>Smart Production Simulator</h1>
+          <p>Real-Time Concurrency &amp; Bounded-Buffer Engine Monitoring</p>
+        </div>
+      </div>
+
+      <div class="header-status-group">
+        <div id="connectionBadge" class="connection-badge">
+          <span class="connection-dot"></span>
+          <span id="connectionText">CONNECTING...</span>
+        </div>
+        <span id="simulationStatusBadge" class="status-badge unstarted">UNSTARTED</span>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="dashboard-grid">
+
+      <!-- Left Column: Controls & Thread Monitor -->
+      <aside class="sidebar-column">
+
+        <!-- Controls Card -->
+        <section id="controlsCard" class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-title-icon">⚙</span> Controls
+            </h2>
+          </div>
+
+          <div id="controlsErrorMessage" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #f87171; padding: 0.5rem; border-radius: 6px; font-size: 0.75rem;"></div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="inputCapacity" class="form-label">Buffer Capacity</label>
+              <input type="number" id="inputCapacity" class="form-input" min="1" max="100" value="5">
+            </div>
+            <div class="form-group">
+              <label for="inputTotalItems" class="form-label">Total Items</label>
+              <input type="number" id="inputTotalItems" class="form-input" min="1" max="1000" value="20">
+            </div>
+          </div>
+
+          <div class="button-grid">
+            <button id="btnStart" class="btn btn-start" type="button">
+              <span>▶</span> Start Simulation
+            </button>
+            <button id="btnPause" class="btn btn-pause" type="button" disabled>
+              <span>⏸</span> Pause
+            </button>
+            <button id="btnResume" class="btn btn-resume" type="button" disabled>
+              <span>▶</span> Resume
+            </button>
+            <button id="btnStop" class="btn btn-stop" type="button" disabled>
+              <span>⏹</span> Stop
+            </button>
+            <button id="btnReset" class="btn btn-reset" type="button" disabled>
+              <span>↺</span> Reset
+            </button>
+          </div>
+        </section>
+
+        <!-- Threads Monitoring Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-title-icon">🧵</span> Worker Threads
+            </h2>
+          </div>
+
+          <div class="threads-grid">
+            <div class="thread-card producer">
+              <div class="thread-icon">🏭</div>
+              <div class="thread-info">
+                <span class="thread-name">Producer</span>
+                <span id="producerStatusText" class="thread-status-text terminated">NOT ALIVE</span>
+              </div>
+            </div>
+
+            <div class="thread-card consumer">
+              <div class="thread-icon">🛒</div>
+              <div class="thread-info">
+                <span class="thread-name">Consumer</span>
+                <span id="consumerStatusText" class="thread-status-text terminated">NOT ALIVE</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 0.72rem; color: var(--text-muted); background: var(--bg-secondary); padding: 0.55rem; border-radius: 6px; border: 1px solid var(--border-subtle); line-height: 1.4;">
+            <strong style="color: var(--text-secondary);">Synchronization Engine:</strong> Counting Semaphores (<code>empty</code>, <code>full</code>) coordinate item flow; <code>ReentrantLock</code> enforces critical section mutual exclusion.
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- Right Column: Visual Buffer & Metrics -->
+      <section class="main-column">
+
+        <!-- Bounded-Buffer Visualizer -->
+        <div id="bufferCard" class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-title-icon">📦</span> Bounded Buffer Visualizer
+            </h2>
+            <span id="bufferOccupancyText" class="buffer-meta">0 / 5 items (0% full)</span>
+          </div>
+
+          <!-- Occupancy Meter -->
+          <div class="progress-track">
+            <div id="bufferProgressFill" class="progress-fill"></div>
+          </div>
+
+          <!-- Slots Grid -->
+          <div id="bufferSlotsGrid" class="buffer-slots-container">
+            <!-- Dynamic Slots will render here -->
+          </div>
+
+          <!-- Concurrency Primitives Breakdown -->
+          <div class="sync-metrics-grid">
+            <div class="sync-metric-item">
+              <span class="sync-metric-title">Logical Free Slots</span>
+              <span id="logicalEmptySlots" class="sync-metric-val logical">5</span>
+            </div>
+            <div class="sync-metric-item">
+              <span class="sync-metric-title">Raw Empty Permits</span>
+              <span id="rawEmptyPermits" class="sync-metric-val raw">5</span>
+            </div>
+            <div class="sync-metric-item">
+              <span class="sync-metric-title">Logical Occupied Slots</span>
+              <span id="logicalFullSlots" class="sync-metric-val logical">0</span>
+            </div>
+            <div class="sync-metric-item">
+              <span class="sync-metric-title">Raw Full Permits</span>
+              <span id="rawFullPermits" class="sync-metric-val raw">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metrics & Invariants -->
+        <div id="metricsCard" class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-title-icon">📊</span> Production Metrics &amp; Invariants
+            </h2>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>🏭</span> Total Produced
+              </div>
+              <div id="metricProduced" class="metric-value produced">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>🛒</span> Total Consumed
+              </div>
+              <div id="metricConsumed" class="metric-value consumed">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>📦</span> Buffer Count
+              </div>
+              <div id="metricRemaining" class="metric-value buffered">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>⏳</span> Not Yet Consumed
+              </div>
+              <div id="metricNotYetConsumed" class="metric-value pipeline">0</div>
+            </div>
+          </div>
+
+          <!-- Invariant Verification -->
+          <div class="invariants-container">
+            <div class="invariant-item">
+              <span class="invariant-label">Invariant 1: produced = consumed + remaining</span>
+              <span id="invariant1Badge" class="invariant-badge pass">✓ VERIFIED</span>
+            </div>
+            <div id="invariant1Detail" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); padding-left: 0.25rem;">0 = 0 + 0</div>
+
+            <div class="invariant-item" style="margin-top: 0.25rem;">
+              <span class="invariant-label">Invariant 2: emptySlots + fullSlots = capacity</span>
+              <span id="invariant2Badge" class="invariant-badge pass">✓ VERIFIED</span>
+            </div>
+            <div id="invariant2Detail" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); padding-left: 0.25rem;">5 + 0 = 5</div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Section: Activity Log Terminal -->
+    <footer class="bottom-section">
+      <section id="terminalCard" class="terminal-card">
+        <div class="terminal-header">
+          <h2 class="card-title">
+            <span class="card-title-icon">💻</span> Activity &amp; Concurrency Logs
+          </h2>
+          <div class="terminal-actions">
+            <span id="logCountBadge" class="log-count-badge">0 entries</span>
+            <label class="autoscroll-label">
+              <input type="checkbox" id="checkboxAutoScroll" checked>
+              <span>Auto-scroll</span>
+            </label>
+            <button id="btnClearLogs" class="btn-clear-logs" type="button" title="Clear browser display only; backend logs remain intact">Clear View</button>
+          </div>
+        </div>
+
+        <div id="terminalWindow" class="terminal-window">
+          <div class="log-empty-state">Waiting for simulation events...</div>
+        </div>
+      </section>
+    </footer>
+
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

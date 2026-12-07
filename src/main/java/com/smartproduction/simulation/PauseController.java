@@ -57,4 +57,8 @@ public class PauseController {
     public synchronized boolean isStopped() {
         return stopped;
     }
+
+    public synchronized boolean isPaused() {
+        return paused && !stopped;
+    }
 }

@@ -1,10 +1,33 @@
-# Compiled Java class files
+﻿# Maven build output
+target/
+
+# Java compiled files
 bin/
+out/
 *.class
 
-# Eclipse project build output
+# Eclipse
 .settings/
 
-# OS artefacts
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Maven Wrapper runtime
+.mvn/wrapper/maven-wrapper.jar
+
+# Logs
+*.log
+logs/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# OS files
 Thumbs.db
 .DS_Store

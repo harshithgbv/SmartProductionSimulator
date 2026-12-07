@@ -15,13 +15,24 @@ public class SimulationManager {
 
     private final BlockingQueue<String> commands;
 
+    private volatile Thread producerThread;
+    private volatile Thread consumerThread;
+
     public SimulationManager(
             int capacity,
             int totalItems,
             BlockingQueue<String> commands) {
+        this(capacity, totalItems, commands, null);
+    }
+
+    public SimulationManager(
+            int capacity,
+            int totalItems,
+            BlockingQueue<String> commands,
+            com.smartproduction.logging.SimulationEventListener eventListener) {
 
         this.capacity = capacity;
-        this.sharedBuffer = new SharedBuffer(capacity);
+        this.sharedBuffer = new SharedBuffer(capacity, eventListener);
         this.totalItems = totalItems;
         this.pauseController = new PauseController();
         this.commands = commands;
@@ -40,10 +51,10 @@ public class SimulationManager {
         Consumer consumerTask =
                 new Consumer(sharedBuffer, totalItems, 800, pauseController);
 
-        Thread producerThread =
+        producerThread =
                 new Thread(producerTask, "Producer");
 
-        Thread consumerThread =
+        consumerThread =
                 new Thread(consumerTask, "Consumer");
 
         System.out.println("Starting simulation...\n");
@@ -156,4 +167,50 @@ public class SimulationManager {
 
         System.out.println("================================");
         }
+
+    public SimulationState getSimulationState() {
+        boolean started = producerThread != null && consumerThread != null;
+        boolean pAlive = started && producerThread.isAlive();
+        boolean cAlive = started && consumerThread.isAlive();
+
+        SimulationStatus status;
+        if (!started) {
+            status = SimulationStatus.RUNNING;
+        } else if (pauseController.isStopped()) {
+            status = SimulationStatus.STOPPED;
+        } else if (pAlive || cAlive) {
+            if (pauseController.isPaused()) {
+                status = SimulationStatus.PAUSED;
+            } else {
+                status = SimulationStatus.RUNNING;
+            }
+        } else if (sharedBuffer.getConsumedCount() >= totalItems) {
+            status = SimulationStatus.COMPLETED;
+        } else {
+            status = SimulationStatus.RUNNING;
+        }
+
+        return new SimulationState(
+                status,
+                sharedBuffer.getSnapshot(),
+                pAlive,
+                cAlive
+        );
+    }
+
+    public PauseController getPauseController() {
+        return pauseController;
+    }
+
+    public Thread getProducerThread() {
+        return producerThread;
+    }
+
+    public Thread getConsumerThread() {
+        return consumerThread;
+    }
+
+    public int getTotalItems() {
+        return totalItems;
+    }
 }

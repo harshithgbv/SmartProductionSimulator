@@ -2,6 +2,8 @@
 package com.smartproduction.buffer;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -9,15 +11,23 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public class SharedBuffer {
 
+    private final int capacity;
     private final Queue<Integer> buffer;
     private final Semaphore empty;
     private final Semaphore full;
     private final ReentrantLock mutex;
+    private final com.smartproduction.logging.SimulationEventListener eventListener;
     private int producedCount = 0;
     private int consumedCount = 0;
 
     public SharedBuffer(int capacity) {
+        this(capacity, null);
+    }
 
+    public SharedBuffer(int capacity, com.smartproduction.logging.SimulationEventListener eventListener) {
+
+        this.capacity = capacity;
+        this.eventListener = eventListener;
         buffer = new ArrayDeque<>();
 
         empty = new Semaphore(capacity);
@@ -42,10 +52,11 @@ public class SharedBuffer {
             buffer.add(item);
             producedCount++;
 
-            System.out.println(
-                "PRODUCER: Created Item " + item +
-                " | Buffer: " + buffer
-            );
+            String msg = "PRODUCER: Created Item " + item + " | Buffer: " + buffer;
+            System.out.println(msg);
+            if (eventListener != null) {
+                eventListener.onEvent("INFO", msg);
+            }
 
         } finally {
             mutex.unlock();
@@ -72,10 +83,11 @@ public class SharedBuffer {
             item = buffer.remove();
             consumedCount++;
 
-            System.out.println(
-                "CONSUMER: Consumed Item " + item +
-                " | Buffer: " + buffer
-            );
+            String msg = "CONSUMER: Consumed Item " + item + " | Buffer: " + buffer;
+            System.out.println(msg);
+            if (eventListener != null) {
+                eventListener.onEvent("INFO", msg);
+            }
 
         } finally {
             mutex.unlock();
@@ -118,6 +130,29 @@ public class SharedBuffer {
         mutex.lock();
         try {
             return consumedCount;
+        } finally {
+            mutex.unlock();
+        }
+    }
+
+    public List<Integer> getBufferSnapshot() {
+        mutex.lock();
+        try {
+            return new ArrayList<>(buffer);
+        } finally {
+            mutex.unlock();
+        }
+    }
+
+    public BufferSnapshot getSnapshot() {
+        mutex.lock();
+        try {
+            List<Integer> contents = new ArrayList<>(buffer);
+            int produced = producedCount;
+            int consumed = consumedCount;
+            int rawEmpty = empty.availablePermits();
+            int rawFull = full.availablePermits();
+            return new BufferSnapshot(contents, produced, consumed, rawEmpty, rawFull, capacity);
         } finally {
             mutex.unlock();
         }
