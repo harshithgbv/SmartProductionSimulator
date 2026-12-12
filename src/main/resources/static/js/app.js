@@ -8,6 +8,7 @@ import { ControlsView } from './components/controlsView.js';
 import { BufferView } from './components/bufferView.js';
 import { MetricsView } from './components/metricsView.js';
 import { LogView } from './components/logView.js';
+import { ExplorerView } from './components/explorerView.js';
 
 class App {
   constructor() {
@@ -19,6 +20,7 @@ class App {
     this.metricsView = new MetricsView(document.getElementById('metricsCard'));
     this.logView = new LogView(document.getElementById('terminalCard'));
     this.controlsView = new ControlsView(document.getElementById('controlsCard'), () => this.pollOnce());
+    this.explorerView = new ExplorerView(document.getElementById('explorerPanel'));
 
     this.isPolling = false;
     this.pollTimer = null;
@@ -33,6 +35,7 @@ class App {
     this.bufferView.renderEmpty();
     this.metricsView.resetMetrics();
     this.controlsView.updateButtonStates(store.getState());
+    this.explorerView.render(null);
 
     // Start non-overlapping polling loop
     this.startPolling();
@@ -62,6 +65,7 @@ class App {
     this.bufferView.render(state.statusData);
     this.metricsView.render(state.statusData);
     this.logView.render(state.logs);
+    this.explorerView.render(state.statusData);
   }
 
   async pollOnce() {

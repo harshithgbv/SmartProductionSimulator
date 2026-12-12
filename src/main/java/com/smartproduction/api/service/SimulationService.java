@@ -30,7 +30,7 @@ public class SimulationService {
     private Thread simulationThread;
     private BlockingQueue<String> commandQueue;
     private int currentCapacity = 5;
-    private int currentTotalItems = 20;
+    private int currentTotalItems = 10;
 
     public ApiResponse startSimulation(int capacity, int totalItems) {
         lifecycleLock.lock();

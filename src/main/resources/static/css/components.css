@@ -284,18 +284,19 @@
 
 .buffer-slots-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
-  gap: 0.75rem;
-  padding: 1rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem;
+  padding: 0.85rem;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  min-height: 110px;
+  min-height: 90px;
   align-content: start;
 }
 
 .buffer-slot {
   aspect-ratio: 1;
+  min-width: 0;
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
@@ -303,6 +304,8 @@
   justify-content: center;
   position: relative;
   transition: all var(--transition-fast);
+  overflow: hidden;
+  padding: 0.25rem;
 }
 
 .buffer-slot.empty {
@@ -344,9 +347,10 @@
 
 .buffer-slot.occupied .item-label {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: #e0e7ff;
+  white-space: nowrap;
 }
 
 .buffer-slot.occupied .slot-index-badge {
@@ -357,6 +361,30 @@
   font-family: var(--font-mono);
   color: #a5b4fc;
   opacity: 0.8;
+}
+
+@media (max-width: 520px) {
+  .buffer-slots-container {
+    gap: 0.35rem;
+    padding: 0.6rem;
+  }
+
+  .buffer-slot.occupied .item-icon {
+    font-size: 0.9rem;
+    margin-bottom: 0;
+  }
+
+  .buffer-slot.occupied .item-label {
+    font-size: 0.64rem;
+  }
+
+  .buffer-slot.empty .slot-index {
+    font-size: 0.68rem;
+  }
+
+  .buffer-slot.empty .slot-status-label {
+    font-size: 0.56rem;
+  }
 }
 
 /* Semaphores vs Logical breakdown */

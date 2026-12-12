@@ -30,7 +30,7 @@ export class MetricsView {
     const remaining = (statusData.bufferContents ? statusData.bufferContents.length : statusData.remainingItems) || 0;
     const totalItems = (statusData.totalItems && statusData.totalItems > 0)
       ? statusData.totalItems
-      : parseInt(document.getElementById('inputTotalItems')?.value || '20', 10);
+      : parseInt(document.getElementById('inputTotalItems')?.value || '10', 10);
     const notYetConsumed = Math.max(0, totalItems - consumed);
 
     const capacity = statusData.bufferCapacity || 5;

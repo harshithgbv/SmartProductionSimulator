@@ -288,5 +288,15 @@ public class SimulationApiIntegrationTest {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody()).contains("Smart Production Simulator");
         assertThat(response.getBody()).contains("Bounded Buffer Visualizer");
+        assertThat(response.getBody()).contains("OS Concepts Explorer");
+
+        ResponseEntity<String> explorerCss = restTemplate.getForEntity(
+                "http://localhost:" + port + "/css/explorer.css", String.class);
+        assertThat(explorerCss.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        ResponseEntity<String> explorerJs = restTemplate.getForEntity(
+                "http://localhost:" + port + "/js/components/explorerView.js", String.class);
+        assertThat(explorerJs.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(explorerJs.getBody()).contains("Producer–Consumer Problem");
     }
 }

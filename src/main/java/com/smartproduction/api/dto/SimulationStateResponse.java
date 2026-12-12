@@ -53,7 +53,7 @@ public class SimulationStateResponse {
     }
 
     public static SimulationStateResponse unstarted(int defaultCapacity) {
-        return unstarted(defaultCapacity, 20);
+        return unstarted(defaultCapacity, 10);
     }
 
     public static SimulationStateResponse unstarted(int defaultCapacity, int defaultTotalItems) {
